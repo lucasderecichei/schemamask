@@ -148,7 +148,7 @@ fn emit_ir(
             Ok(())
         }
         SchemaIr::Number => {
-            emit_number(nfa, from, to);
+            emit_number(nfa, from, to, options);
             Ok(())
         }
         SchemaIr::String {
@@ -204,7 +204,7 @@ fn emit_integer(nfa: &mut Nfa, from: u32, to: u32) {
     nfa.add_epsilon(digits, to);
 }
 
-fn emit_number(nfa: &mut Nfa, from: u32, to: u32) {
+fn emit_number(nfa: &mut Nfa, from: u32, to: u32, options: &CompileOptions) {
     let after_int = nfa.new_state();
     emit_integer(nfa, from, after_int);
 
@@ -219,8 +219,7 @@ fn emit_number(nfa: &mut Nfa, from: u32, to: u32) {
     nfa.add_transition(frac_loop, ByteSet::range(b'0', b'9'), frac_loop);
     nfa.add_epsilon(frac_loop, after_frac);
 
-    // Optional exponent part: `([eE][+-]?0*([0-9]{1,2}|[12][0-9]{2}|30[0-8]))?`
-    // Bounded to <= 308 so IEEE-754 f64 parsers (like serde_json) never fail with overflow.
+    // Optional exponent part.
     nfa.add_epsilon(after_frac, to);
 
     let exp_sign = nfa.new_state();
@@ -229,11 +228,22 @@ fn emit_number(nfa: &mut Nfa, from: u32, to: u32) {
     nfa.add_epsilon(exp_sign, exp_zeros);
     nfa.add_transition(exp_sign, ByteSet::from_bytes(b"+-"), exp_zeros);
 
+    let d_all = ByteSet::range(b'0', b'9');
+    if options.allow_unbounded_exponents {
+        // Full RFC 8259 exponent: `[eE][+-]?[0-9]+`
+        let exp_loop = nfa.new_state();
+        nfa.add_transition(exp_zeros, d_all, exp_loop);
+        nfa.add_transition(exp_loop, d_all, exp_loop);
+        nfa.add_epsilon(exp_loop, to);
+        return;
+    }
+
+    // Default: `([eE][+-]?0*([0-9]{1,2}|[12][0-9]{2}|30[0-8]))?`
+    // Bounded to <= 308 so IEEE-754 f64 parsers (like serde_json) never fail with overflow.
     // Leading zeros in exponent (`e0`, `e005`).
     nfa.add_byte(exp_zeros, b'0', exp_zeros);
     nfa.add_byte(exp_zeros, b'0', to);
 
-    let d_all = ByteSet::range(b'0', b'9');
     let d_1_2 = ByteSet::range(b'1', b'2');
     let d_1_9 = ByteSet::range(b'1', b'9');
 

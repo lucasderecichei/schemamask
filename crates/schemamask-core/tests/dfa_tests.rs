@@ -99,9 +99,31 @@ fn test_primitives_and_rfc8259_numbers() {
         assert!(dfa_num.accepts_str(ok), "expected number accept: {ok}");
     }
     for bad in [
-        "01", "-01", ".5", "1.", "1e", "1e+", "1e-", "+1", "NaN", "Infinity", "1e999",
+        "01", "-01", ".5", "1.", "1e", "1e+", "1e-", "+1", "NaN", "Infinity", "1e309", "1e999",
     ] {
         assert!(!dfa_num.accepts_str(bad), "expected number reject: {bad}");
+    }
+    assert!(dfa_num.accepts_str("1e308"));
+    assert!(dfa_num.accepts_str("1e-308"));
+
+    let unbounded_opts = CompileOptions {
+        allow_unbounded_exponents: true,
+        ..CompileOptions::default()
+    };
+    let dfa_unbounded = compile_schema_str(r#"{"type": "number"}"#, &unbounded_opts)
+        .expect("schema should compile");
+    assert_dfa_invariants(&dfa_unbounded);
+    for ok in ["1e308", "1e309", "1e999", "1E-500", "2.5e+12345", "1e00"] {
+        assert!(
+            dfa_unbounded.accepts_str(ok),
+            "expected unbounded exponent accept: {ok}"
+        );
+    }
+    for bad in ["01", "-01", ".5", "1.", "1e", "1e+", "1e-", "+1", "NaN", "Infinity"] {
+        assert!(
+            !dfa_unbounded.accepts_str(bad),
+            "expected unbounded exponent reject: {bad}"
+        );
     }
 }
 

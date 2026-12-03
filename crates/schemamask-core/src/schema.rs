@@ -26,6 +26,9 @@ pub struct CompileOptions {
     pub max_dfa_states: usize,
     /// Allow optional RFC 8259 whitespace before and after the root JSON value (default `true`).
     pub allow_root_whitespace: bool,
+    /// Allow arbitrary-length JSON number exponents (`[eE][+-]?[0-9]+`) instead of capping
+    /// exponents at `<= 308` for IEEE-754 `f64` parser safety (default `false`).
+    pub allow_unbounded_exponents: bool,
 }
 
 impl Default for CompileOptions {
@@ -36,6 +39,7 @@ impl Default for CompileOptions {
             max_unordered_properties: 5,
             max_dfa_states: 250_000,
             allow_root_whitespace: true,
+            allow_unbounded_exponents: false,
         }
     }
 }

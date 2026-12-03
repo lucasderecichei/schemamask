@@ -133,6 +133,7 @@ class SchemaLogitsProcessor(_HFLogitsProcessorBase):  # type: ignore[misc]
         max_depth: int = 8,
         precompute: bool = False,
         allow_root_whitespace: bool = True,
+        allow_unbounded_exponents: bool = False,
     ) -> None:
         if isinstance(schema_or_grammar, CompiledGrammar):
             self.grammar = schema_or_grammar
@@ -150,6 +151,7 @@ class SchemaLogitsProcessor(_HFLogitsProcessorBase):  # type: ignore[misc]
                 max_depth=max_depth,
                 precompute=precompute,
                 allow_root_whitespace=allow_root_whitespace,
+                allow_unbounded_exponents=allow_unbounded_exponents,
             )
 
         self._pad_token_id: Optional[int] = _infer_pad_token_id(tokenizer, pad_token_id)
@@ -174,6 +176,7 @@ class SchemaLogitsProcessor(_HFLogitsProcessorBase):  # type: ignore[misc]
         max_depth: int = 8,
         precompute: bool = False,
         allow_root_whitespace: bool = True,
+        allow_unbounded_exponents: bool = False,
         mode: str = "validation",
     ) -> SchemaLogitsProcessor:
         """Constructs a `SchemaLogitsProcessor` directly from a Pydantic v2 model or type."""
@@ -186,6 +189,7 @@ class SchemaLogitsProcessor(_HFLogitsProcessorBase):  # type: ignore[misc]
             max_depth=max_depth,
             precompute=precompute,
             allow_root_whitespace=allow_root_whitespace,
+            allow_unbounded_exponents=allow_unbounded_exponents,
         )
 
     @classmethod
@@ -199,6 +203,7 @@ class SchemaLogitsProcessor(_HFLogitsProcessorBase):  # type: ignore[misc]
         max_depth: int = 8,
         precompute: bool = False,
         allow_root_whitespace: bool = True,
+        allow_unbounded_exponents: bool = False,
     ) -> SchemaLogitsProcessor:
         """Constructs a `SchemaLogitsProcessor` from an OpenAI `response_format` dictionary."""
         schema = extract_json_schema(response_format)
@@ -210,6 +215,7 @@ class SchemaLogitsProcessor(_HFLogitsProcessorBase):  # type: ignore[misc]
             max_depth=max_depth,
             precompute=precompute,
             allow_root_whitespace=allow_root_whitespace,
+            allow_unbounded_exponents=allow_unbounded_exponents,
         )
 
     @classmethod

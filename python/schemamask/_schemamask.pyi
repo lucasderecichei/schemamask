@@ -50,6 +50,7 @@ class CompiledGrammar:
         max_depth: int = 8,
         precompute: bool = False,
         allow_root_whitespace: bool = True,
+        allow_unbounded_exponents: bool = False,
     ) -> CompiledGrammar: ...
     @staticmethod
     def from_bytes(data: bytes, tokenizer: Optional[TokenizerIndex] = None) -> CompiledGrammar: ...

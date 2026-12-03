@@ -144,17 +144,19 @@ pub struct PyCompiledGrammar {
 impl PyCompiledGrammar {
     /// Compiles a JSON Schema string against `tokenizer` into a `CompiledGrammar`.
     #[staticmethod]
-    #[pyo3(signature = (schema_json, tokenizer, max_depth=8, precompute=false, allow_root_whitespace=true))]
+    #[pyo3(signature = (schema_json, tokenizer, max_depth=8, precompute=false, allow_root_whitespace=true, allow_unbounded_exponents=false))]
     fn from_schema(
         schema_json: &str,
         tokenizer: &PyTokenizerIndex,
         max_depth: usize,
         precompute: bool,
         allow_root_whitespace: bool,
+        allow_unbounded_exponents: bool,
     ) -> PyResult<Self> {
         let options = CompileOptions {
             max_depth,
             allow_root_whitespace,
+            allow_unbounded_exponents,
             ..CompileOptions::default()
         };
         let dfa = compile_schema_str(schema_json, &options)

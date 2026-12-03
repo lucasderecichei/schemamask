@@ -35,7 +35,7 @@ High-performance, CPU-bound grammar-constrained decoding engine in Rust with zer
 ```
 
 ### Key Design Choices
-- **Strict RFC 8259 & UTF-8 Byte Automaton**: Enforces valid JSON numbers (no leading zeros, exponent bounded to `<= 308` for IEEE-754 `f64` parser safety), valid string escapes (including surrogate pairs), and RFC 3629 UTF-8 multi-byte boundaries across split BPE tokens.
+- **Strict RFC 8259 & UTF-8 Byte Automaton**: Enforces valid JSON numbers (no leading zeros; exponents default to `<= 308` for IEEE-754 `f64` parser safety, with opt-in `allow_unbounded_exponents`), valid string escapes (including surrogate pairs), and RFC 3629 UTF-8 multi-byte boundaries across split BPE tokens.
 - **Rich Regular JSON Schema Support**: Supports regex `pattern`, built-in `format` (`uuid`, `date` with leap-year calendar validation, `date-time`, `email`, `ipv4`), `allOf` intersections, `minProperties`/`maxProperties`, Draft 2020-12 `$ref` sibling keywords, and active-stack cycle guarding for non-container `$ref`s.
 - **Zero Dead States**: Co-reachable pruning guarantees every live DFA state can reach an accepting state; paired with byte-level BPE vocabularies, the allowed token mask is never empty.
 - **Compressed Prefix Trie + Self-Loop Subtree Pruning**: Groups shared byte prefixes into flat `TrieNode` slices and skips entire pure-ASCII self-loop subtrees in `O(1)` using 64-bit byte-bucket summaries.
@@ -124,7 +124,7 @@ python benches/bench_python.py
 - **Bounded Recursion Depth**: Recursive `$ref` schemas and untyped `{}` subschemas are unrolled up to `max_depth` (default `8`) so the grammar compiles to a finite-state DFA without pushdown-automaton overhead.
 - **Canonical Key Ordering on Large Objects**: Objects with `<= 5` properties within the NFA state budget (`4096` estimated states) accept arbitrary JSON key permutations; larger or deeply nested objects fall back to schema-declaration key ordering to prevent `2^N` state explosion.
 - **Non-Regular / Value-Semantic JSON Schema Constraints**: Constraints that are non-context-free or numeric-range-dependent (`uniqueItems`, `minimum`/`maximum`, `multipleOf`, regex backreferences/lookarounds, and remote HTTP `$ref`s) are not enforced.
-- **Bounded Numeric Exponents**: JSON number exponents are capped at `<= 308` so standard IEEE-754 `f64` decoders (e.g., `serde_json`) do not fail with overflow.
+- **Bounded Numeric Exponents by Default**: JSON number exponents are capped at `<= 308` by default so standard IEEE-754 `f64` decoders (e.g., `serde_json`) do not fail with overflow; set `allow_unbounded_exponents = true` (`allow_unbounded_exponents=True` in Python) for full RFC 8259 `[eE][+-]?[0-9]+` exponents.
 
 ---
 

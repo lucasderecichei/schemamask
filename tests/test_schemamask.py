@@ -737,3 +737,21 @@ def test_1000_randomized_guided_generations_jsonschema(qwen_index: TokenizerInde
         idx = run % len(schemas)
         parsed = _guided_random_decode(grammars[idx], qwen_index, rng, max_steps=512)
         validators[idx].validate(parsed)
+
+
+def test_unbounded_exponents_option(synthetic_index: TokenizerIndex) -> None:
+    schema = json.dumps({"type": "number"})
+    g_default = CompiledGrammar.from_schema(schema, synthetic_index)
+    assert g_default.accepts("1e308")
+    assert not g_default.accepts("1e309")
+    assert not g_default.accepts("1e999")
+
+    g_unbounded = CompiledGrammar.from_schema(
+        schema, synthetic_index, allow_unbounded_exponents=True
+    )
+    assert g_unbounded.accepts("1e308")
+    assert g_unbounded.accepts("1e309")
+    assert g_unbounded.accepts("1e999")
+    assert g_unbounded.accepts("1E-1000")
+    assert not g_unbounded.accepts("1e")
+    assert not g_unbounded.accepts("1e+")
