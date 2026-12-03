@@ -1,0 +1,23 @@
+[package]
+name = "schemamask-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CPU-bound byte-level DFA JSON Schema constrained decoding engine for LLMs"
+readme = "../../README.md"
+keywords = ["llm", "json-schema", "dfa", "constrained-decoding", "structured-output"]
+categories = ["algorithms", "parsing", "text-processing"]
+
+[dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+rustc-hash.workspace = true
+regex-syntax.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "mask_bench"
+path = "../../benches/mask_bench.rs"
+harness = false

@@ -1,0 +1,15 @@
+/target/
+/dist/
+/pkg/
+/.venv/
+/.cache/
+*.egg-info/
+__pycache__/
+*.pyc
+*.pyd
+*.so
+*.whl
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store

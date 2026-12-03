@@ -1,0 +1,13 @@
+[package]
+name = "schemamask-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly (wasm-bindgen) bindings for schemamask-core"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+schemamask-core = { path = "../schemamask-core" }
+wasm-bindgen.workspace = true

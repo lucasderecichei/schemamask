@@ -1,0 +1,13 @@
+[package]
+name = "schemamask-c"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "C99 ABI bindings for schemamask-core (llama.cpp, C/C++, Go, Zig, Swift)"
+
+[lib]
+name = "schemamask_c"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+schemamask-core = { path = "../schemamask-core" }

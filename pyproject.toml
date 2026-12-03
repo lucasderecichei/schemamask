@@ -1,0 +1,60 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "schemamask"
+version = "0.1.0"
+description = "High-performance, CPU-bound grammar-constrained decoding engine in Rust with Python bindings"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+keywords = ["llm", "structured-output", "json-schema", "constrained-decoding", "dfa", "logits-processor"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.24",
+]
+
+# Uncomment and set your GitHub URL before publishing to PyPI:
+# [project.urls]
+# Homepage = "https://github.com/<your-username>/schemamask"
+# Repository = "https://github.com/<your-username>/schemamask"
+# Issues = "https://github.com/<your-username>/schemamask/issues"
+
+[project.optional-dependencies]
+pydantic = [
+    "pydantic>=2.0",
+]
+hf = [
+    "tokenizers>=0.20",
+    "transformers>=4.38",
+]
+dev = [
+    "pytest>=8.0",
+    "jsonschema>=4.20",
+    "tokenizers>=0.20",
+    "huggingface_hub>=0.20",
+    "pydantic>=2.0",
+    "maturin>=1.7",
+]
+
+[tool.maturin]
+manifest-path = "crates/schemamask-py/Cargo.toml"
+python-source = "python"
+module-name = "schemamask._schemamask"
+features = ["pyo3/extension-module"]
