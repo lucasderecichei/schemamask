@@ -83,7 +83,8 @@ fn load_benchmark_tokenizer() -> Arc<TokenizerIndex> {
         .join(".cache/qwen25/tokenizer.json");
     if qwen_path.exists() {
         return Arc::new(
-            TokenizerIndex::from_file(&qwen_path, None).expect("failed to load qwen tokenizer.json"),
+            TokenizerIndex::from_file(&qwen_path, None)
+                .expect("failed to load qwen tokenizer.json"),
         );
     }
 

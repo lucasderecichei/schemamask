@@ -739,15 +739,16 @@ def test_1000_randomized_guided_generations_jsonschema(qwen_index: TokenizerInde
         validators[idx].validate(parsed)
 
 
-def test_unbounded_exponents_option(synthetic_index: TokenizerIndex) -> None:
+def test_unbounded_exponents_option(synthetic_index: tuple[TokenizerIndex, int, int]) -> None:
+    tok_idx, _, _ = synthetic_index
     schema = json.dumps({"type": "number"})
-    g_default = CompiledGrammar.from_schema(schema, synthetic_index)
+    g_default = CompiledGrammar.from_schema(schema, tok_idx)
     assert g_default.accepts("1e308")
     assert not g_default.accepts("1e309")
     assert not g_default.accepts("1e999")
 
     g_unbounded = CompiledGrammar.from_schema(
-        schema, synthetic_index, allow_unbounded_exponents=True
+        schema, tok_idx, allow_unbounded_exponents=True
     )
     assert g_unbounded.accepts("1e308")
     assert g_unbounded.accepts("1e309")

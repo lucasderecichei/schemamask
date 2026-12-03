@@ -26,7 +26,10 @@ fn assert_dfa_invariants(dfa: &schemamask_core::Dfa) {
             let next = dfa.step(s as u32, b);
             let mask_has = (vb[(b >> 6) as usize] & (1u64 << (b & 63))) != 0;
             if next != DEAD_STATE {
-                assert!(mask_has, "valid_bytes_mask missing byte {b:#x} at state {s}");
+                assert!(
+                    mask_has,
+                    "valid_bytes_mask missing byte {b:#x} at state {s}"
+                );
                 let nu = next as usize;
                 assert!(nu < n);
                 rev[nu].push(s);
@@ -87,7 +90,9 @@ fn test_primitives_and_rfc8259_numbers() {
     for ok in ["0", "-0", "1", "42", "-9876543210"] {
         assert!(dfa_int.accepts_str(ok), "expected integer accept: {ok}");
     }
-    for bad in ["01", "-01", "00", "+1", "--1", "1.0", "1e2", ".5", "1.", "-", ""] {
+    for bad in [
+        "01", "-01", "00", "+1", "--1", "1.0", "1e2", ".5", "1.", "-", "",
+    ] {
         assert!(!dfa_int.accepts_str(bad), "expected integer reject: {bad}");
     }
 
@@ -119,7 +124,9 @@ fn test_primitives_and_rfc8259_numbers() {
             "expected unbounded exponent accept: {ok}"
         );
     }
-    for bad in ["01", "-01", ".5", "1.", "1e", "1e+", "1e-", "+1", "NaN", "Infinity"] {
+    for bad in [
+        "01", "-01", ".5", "1.", "1e", "1e+", "1e-", "+1", "NaN", "Infinity",
+    ] {
         assert!(
             !dfa_unbounded.accepts_str(bad),
             "expected unbounded exponent reject: {bad}"
@@ -280,15 +287,20 @@ fn test_enum_const_and_arrays() {
     assert_dfa_invariants(&dfa);
 
     assert!(dfa.accepts_str(r#"{"kind": "point", "status": "ok", "coords": [1, 2]}"#));
-    assert!(dfa.accepts_str(r#"{"kind": "point", "status": 404, "coords": [1.5, -2.0, 3e1], "nullable_note": null}"#));
-    assert!(dfa.accepts_str(r#"{"kind": "point", "status": null, "coords": [0, 0], "nullable_note": "hi"}"#));
+    assert!(dfa.accepts_str(
+        r#"{"kind": "point", "status": 404, "coords": [1.5, -2.0, 3e1], "nullable_note": null}"#
+    ));
+    assert!(dfa.accepts_str(
+        r#"{"kind": "point", "status": null, "coords": [0, 0], "nullable_note": "hi"}"#
+    ));
 
     // Violations.
     assert!(!dfa.accepts_str(r#"{"kind": "line", "status": "ok", "coords": [1, 2]}"#));
     assert!(!dfa.accepts_str(r#"{"kind": "point", "status": "err", "coords": [1, 2]}"#));
     assert!(!dfa.accepts_str(r#"{"kind": "point", "status": "ok", "coords": [1]}"#));
     assert!(!dfa.accepts_str(r#"{"kind": "point", "status": "ok", "coords": [1, 2, 3, 4]}"#));
-    assert!(!dfa.accepts_str(r#"{"kind": "point", "status": "ok", "coords": [1, 2], "nullable_note": 5}"#));
+    assert!(!dfa
+        .accepts_str(r#"{"kind": "point", "status": "ok", "coords": [1, 2], "nullable_note": 5}"#));
 }
 
 #[test]
@@ -578,9 +590,7 @@ fn test_allof_ref_siblings_and_min_max_properties() {
         r#"{"id": "u_1", "home": {"city": "LA"}, "work": {"city": "SF", "zip": "94107"}}"#
     ));
     // `work` violates $ref sibling required: ["zip"]
-    assert!(!dfa.accepts_str(
-        r#"{"id": "u_01", "home": {"city": "LA"}, "work": {"city": "SF"}}"#
-    ));
+    assert!(!dfa.accepts_str(r#"{"id": "u_01", "home": {"city": "LA"}, "work": {"city": "SF"}}"#));
 
     // Multi-branch allOf inheritance.
     let allof_inherit = r#"{

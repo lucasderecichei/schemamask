@@ -124,7 +124,6 @@ python benches/bench_python.py
 - **Bounded Recursion Depth**: Recursive `$ref` schemas and untyped `{}` subschemas are unrolled up to `max_depth` (default `8`) so the grammar compiles to a finite-state DFA without pushdown-automaton overhead.
 - **Canonical Key Ordering on Large Objects**: Objects with `<= 5` properties within the NFA state budget (`4096` estimated states) accept arbitrary JSON key permutations; larger or deeply nested objects fall back to schema-declaration key ordering to prevent `2^N` state explosion.
 - **Non-Regular / Value-Semantic JSON Schema Constraints**: Constraints that are non-context-free or numeric-range-dependent (`uniqueItems`, `minimum`/`maximum`, `multipleOf`, regex backreferences/lookarounds, and remote HTTP `$ref`s) are not enforced.
-- **Bounded Numeric Exponents by Default**: JSON number exponents are capped at `<= 308` by default so standard IEEE-754 `f64` decoders (e.g., `serde_json`) do not fail with overflow; set `allow_unbounded_exponents = true` (`allow_unbounded_exponents=True` in Python) for full RFC 8259 `[eE][+-]?[0-9]+` exponents.
 
 ---
 

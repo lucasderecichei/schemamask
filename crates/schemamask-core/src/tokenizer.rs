@@ -297,12 +297,9 @@ impl TokenizerIndex {
 
         if let Some(Value::Array(added)) = root.get("added_tokens") {
             for entry in added {
-                let id = entry
-                    .get("id")
-                    .and_then(Value::as_u64)
-                    .ok_or_else(|| {
-                        TokenizerError::InvalidFormat("added_token missing integer `id`".into())
-                    })? as u32;
+                let id = entry.get("id").and_then(Value::as_u64).ok_or_else(|| {
+                    TokenizerError::InvalidFormat("added_token missing integer `id`".into())
+                })? as u32;
                 let content = entry
                     .get("content")
                     .and_then(Value::as_str)
@@ -923,7 +920,8 @@ const fn build_gpt2_unicode_to_byte() -> [u16; 324] {
     let mut n = 0usize;
     let mut b2 = 0u16;
     while b2 < 256 {
-        let keep = (b2 >= 0x21 && b2 <= 0x7E) || (b2 >= 0xA1 && b2 <= 0xAC) || (b2 >= 0xAE && b2 <= 0xFF);
+        let keep =
+            (b2 >= 0x21 && b2 <= 0x7E) || (b2 >= 0xA1 && b2 <= 0xAC) || (b2 >= 0xAE && b2 <= 0xFF);
         if !keep {
             let codepoint = 256 + n;
             table[codepoint] = b2;

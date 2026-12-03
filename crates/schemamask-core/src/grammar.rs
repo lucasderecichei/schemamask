@@ -80,7 +80,10 @@ impl CompiledGrammar {
 
     /// Returns the number of DFA states whose bitmasks have been computed and cached so far.
     pub fn cached_states_count(&self) -> usize {
-        self.cache.iter().filter(|slot| slot.get().is_some()).count()
+        self.cache
+            .iter()
+            .filter(|slot| slot.get().is_some())
+            .count()
     }
 
     /// Creates a fresh [`SchemaMatcher`] positioned at the DFA start state.
@@ -188,7 +191,10 @@ impl CompiledGrammar {
             }
             let tok_len = u32::from_le_bytes(data[cursor..cursor + 4].try_into().unwrap()) as usize;
             cursor += 4;
-            if cursor.checked_add(tok_len).is_none_or(|end| end > data.len()) {
+            if cursor
+                .checked_add(tok_len)
+                .is_none_or(|end| end > data.len())
+            {
                 return Err(SchemaError::InvalidSchema(
                     "corrupted embedded tokenizer length".to_string(),
                 ));
@@ -199,7 +205,8 @@ impl CompiledGrammar {
                 Some(t) => {
                     if t.fingerprint() != tok_fp {
                         return Err(SchemaError::InvalidSchema(
-                            "supplied TokenizerIndex fingerprint does not match grammar".to_string(),
+                            "supplied TokenizerIndex fingerprint does not match grammar"
+                                .to_string(),
                         ));
                     }
                     t
@@ -226,7 +233,10 @@ impl CompiledGrammar {
             ));
         }
 
-        if cursor.checked_add(dfa_len).is_none_or(|end| end > data.len()) {
+        if cursor
+            .checked_add(dfa_len)
+            .is_none_or(|end| end > data.len())
+        {
             return Err(SchemaError::InvalidSchema(
                 "corrupted DFA payload length in serialized grammar".to_string(),
             ));
@@ -234,11 +244,12 @@ impl CompiledGrammar {
         let dfa = Dfa::from_bytes(&data[cursor..cursor + dfa_len])?;
         cursor += dfa_len;
 
-        let entry_bytes = 4usize
-            .checked_add(bitmask_len.checked_mul(8).ok_or_else(|| {
-                SchemaError::InvalidSchema("bitmask size overflow".to_string())
-            })?)
-            .ok_or_else(|| SchemaError::InvalidSchema("entry size overflow".to_string()))?;
+        let entry_bytes =
+            4usize
+                .checked_add(bitmask_len.checked_mul(8).ok_or_else(|| {
+                    SchemaError::InvalidSchema("bitmask size overflow".to_string())
+                })?)
+                .ok_or_else(|| SchemaError::InvalidSchema("entry size overflow".to_string()))?;
         let cached_total = cached_count
             .checked_mul(entry_bytes)
             .ok_or_else(|| SchemaError::InvalidSchema("cached masks size overflow".to_string()))?;
@@ -260,7 +271,9 @@ impl CompiledGrammar {
             }
             let mut mask = Vec::with_capacity(bitmask_len);
             for _ in 0..bitmask_len {
-                mask.push(u64::from_le_bytes(data[cursor..cursor + 8].try_into().unwrap()));
+                mask.push(u64::from_le_bytes(
+                    data[cursor..cursor + 8].try_into().unwrap(),
+                ));
                 cursor += 8;
             }
             let _ = grammar.cache[state_id as usize].set(mask.into_boxed_slice());

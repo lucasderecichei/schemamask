@@ -6,8 +6,8 @@ use std::slice;
 use std::sync::Arc;
 
 use schemamask_core::{
-    compile_schema_str, CompileOptions, CompiledGrammar, SchemaError, SchemaMatcher, TokenizerError,
-    TokenizerIndex,
+    compile_schema_str, CompileOptions, CompiledGrammar, SchemaError, SchemaMatcher,
+    TokenizerError, TokenizerIndex,
 };
 
 /// Status codes returned by C ABI functions.
@@ -82,7 +82,11 @@ unsafe fn cstr_to_str<'a>(ptr: *const c_char, name: &str) -> Result<&'a str, SmS
     }
 }
 
-unsafe fn ptr_len_to_str<'a>(ptr: *const c_char, len: usize, name: &str) -> Result<&'a str, SmStatus> {
+unsafe fn ptr_len_to_str<'a>(
+    ptr: *const c_char,
+    len: usize,
+    name: &str,
+) -> Result<&'a str, SmStatus> {
     if ptr.is_null() {
         set_last_error(format!("{name} must not be null"));
         return Err(SmStatus::Null);
@@ -604,8 +608,7 @@ pub unsafe extern "C" fn sm_matcher_fill_bitmask_u8(
         return SmStatus::BufferTooSmall;
     }
     let mask = (*matcher).inner.current_bitmask();
-    let src_bytes =
-        slice::from_raw_parts(mask.as_ptr() as *const u8, std::mem::size_of_val(mask));
+    let src_bytes = slice::from_raw_parts(mask.as_ptr() as *const u8, std::mem::size_of_val(mask));
     let dst = slice::from_raw_parts_mut(out, len);
     dst[..needed].copy_from_slice(&src_bytes[..needed]);
     if len > needed {

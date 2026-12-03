@@ -162,7 +162,16 @@ fn emit_ir(
             prefix_items,
             min_items,
             max_items,
-        } => emit_array(nfa, items, prefix_items, *min_items, *max_items, from, to, options),
+        } => emit_array(
+            nfa,
+            items,
+            prefix_items,
+            *min_items,
+            *max_items,
+            from,
+            to,
+            options,
+        ),
         SchemaIr::Object {
             properties,
             additional,
@@ -330,7 +339,8 @@ fn emit_string(
 fn splice_dfa(nfa: &mut Nfa, dfa: &Dfa, from: u32, to: u32) {
     let n = dfa.num_states() as usize;
     let base = nfa.states.len() as u32;
-    nfa.states.resize_with(nfa.states.len() + n, NfaState::default);
+    nfa.states
+        .resize_with(nfa.states.len() + n, NfaState::default);
     nfa.add_epsilon(from, base + dfa.start_state());
 
     let mut grouped: FxHashMap<u32, ByteSet> = FxHashMap::default();
@@ -932,7 +942,14 @@ fn emit_object_unordered(
                         cur
                     };
                     let target = mask_states[mask | (1 << i)];
-                    emit_property_kv(nfa, &encoded_keys[i], &prop.schema, kv_start, target, options)?;
+                    emit_property_kv(
+                        nfa,
+                        &encoded_keys[i],
+                        &prop.schema,
+                        kv_start,
+                        target,
+                        options,
+                    )?;
                 }
             }
 
@@ -1005,7 +1022,14 @@ fn emit_object_unordered(
                         cur
                     };
                     let target = states[(mask | (1 << i)) * stride + next_c];
-                    emit_property_kv(nfa, &encoded_keys[i], &prop.schema, kv_start, target, options)?;
+                    emit_property_kv(
+                        nfa,
+                        &encoded_keys[i],
+                        &prop.schema,
+                        kv_start,
+                        target,
+                        options,
+                    )?;
                 }
 
                 if let Some(add_schema) = additional.allowed_schema() {

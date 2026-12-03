@@ -55,7 +55,11 @@ impl Dfa {
             return DEAD_STATE;
         }
         // SAFETY: `state < self.num_states` and `transitions.len() == num_states * 256`.
-        unsafe { *self.transitions.get_unchecked(((state as usize) << 8) | (byte as usize)) }
+        unsafe {
+            *self
+                .transitions
+                .get_unchecked(((state as usize) << 8) | (byte as usize))
+        }
     }
 
     /// Performs an `O(1)` transition assuming `state < self.num_states`.
@@ -63,7 +67,11 @@ impl Dfa {
     pub fn step_unchecked_state(&self, state: u32, byte: u8) -> u32 {
         debug_assert!(state < self.num_states);
         // SAFETY: caller guarantees `state < self.num_states`.
-        unsafe { *self.transitions.get_unchecked(((state as usize) << 8) | (byte as usize)) }
+        unsafe {
+            *self
+                .transitions
+                .get_unchecked(((state as usize) << 8) | (byte as usize))
+        }
     }
 
     /// Returns `true` if `state` is an accepting state.
@@ -127,7 +135,11 @@ impl Dfa {
 
     /// Computes the intersection DFA of `self` and `other`, returning `Ok(None)` if the
     /// intersection language is empty.
-    pub fn try_intersect(&self, other: &Self, max_states: usize) -> Result<Option<Self>, SchemaError> {
+    pub fn try_intersect(
+        &self,
+        other: &Self,
+        max_states: usize,
+    ) -> Result<Option<Self>, SchemaError> {
         let mut pair_map: FxHashMap<(u32, u32), u32> = FxHashMap::default();
         let mut queue: VecDeque<(u32, u32)> = VecDeque::new();
         let mut transitions: Vec<u32> = Vec::new();
@@ -359,8 +371,8 @@ impl Dfa {
 
         let trans_slice = &data[12 + acc_bytes..];
         let mut transitions = Vec::with_capacity(trans_len);
-        for chunk in trans_slice.chunks_exact(4) {
-            transitions.push(u32::from_le_bytes(chunk.try_into().unwrap()));
+        for &chunk in trans_slice.as_chunks::<4>().0 {
+            transitions.push(u32::from_le_bytes(chunk));
         }
 
         Self::from_raw_parts(num_states, transitions, &accepting_bools)

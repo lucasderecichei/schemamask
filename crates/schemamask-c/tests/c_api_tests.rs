@@ -47,7 +47,8 @@ fn test_c_abi_end_to_end_and_llama_sampler() {
         assert_eq!(sm_tokenizer_bitmask_len(tok), 2);
 
         // Compile schema
-        let schema = br#"{"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}"#;
+        let schema =
+            br#"{"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}"#;
         let mut grammar: *mut SmCompiledGrammar = ptr::null_mut();
         assert_eq!(
             sm_grammar_compile(
@@ -76,16 +77,34 @@ fn test_c_abi_end_to_end_and_llama_sampler() {
         let mut jumped = [0u8; 64];
         let mut jumped_len = 0usize;
         assert_eq!(
-            sm_matcher_jump_forward_bytes(matcher, true, jumped.as_mut_ptr(), jumped.len(), &mut jumped_len),
+            sm_matcher_jump_forward_bytes(
+                matcher,
+                true,
+                jumped.as_mut_ptr(),
+                jumped.len(),
+                &mut jumped_len
+            ),
             SmStatus::Ok
         );
         assert_eq!(&jumped[..jumped_len], br#"{"ok":"#);
 
         // Apply llama_token_data mask: 't' (116) and 'f' (102) allowed, 'x' (120) masked to -inf
         let mut candidates = [
-            SmLlamaTokenData { id: b't' as i32, logit: 1.5, p: 0.0 },
-            SmLlamaTokenData { id: b'f' as i32, logit: 0.5, p: 0.0 },
-            SmLlamaTokenData { id: b'x' as i32, logit: 9.0, p: 0.0 },
+            SmLlamaTokenData {
+                id: b't' as i32,
+                logit: 1.5,
+                p: 0.0,
+            },
+            SmLlamaTokenData {
+                id: b'f' as i32,
+                logit: 0.5,
+                p: 0.0,
+            },
+            SmLlamaTokenData {
+                id: b'x' as i32,
+                logit: 9.0,
+                p: 0.0,
+            },
         ];
         assert_eq!(
             sm_matcher_apply_llama_token_data(matcher, candidates.as_mut_ptr(), candidates.len()),
@@ -107,7 +126,10 @@ fn test_c_abi_end_to_end_and_llama_sampler() {
 
         // Fill bitmask u64 & u8
         let mut mask_u64 = [0u64; 2];
-        assert_eq!(sm_matcher_fill_bitmask_u64(matcher, mask_u64.as_mut_ptr(), 2), SmStatus::Ok);
+        assert_eq!(
+            sm_matcher_fill_bitmask_u64(matcher, mask_u64.as_mut_ptr(), 2),
+            SmStatus::Ok
+        );
         assert_eq!(mask_u64[1], 1u64 << (127 - 64));
 
         // Clone + reset

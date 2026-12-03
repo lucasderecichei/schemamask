@@ -28,9 +28,8 @@ fn encode_gpt2_byte_level(bytes: &[u8]) -> String {
     let mut table = ['\0'; 256];
     let mut n = 0u32;
     for b in 0..=255u32 {
-        let keep = (0x21..=0x7E).contains(&b)
-            || (0xA1..=0xAC).contains(&b)
-            || (0xAE..=0xFF).contains(&b);
+        let keep =
+            (0x21..=0x7E).contains(&b) || (0xA1..=0xAC).contains(&b) || (0xAE..=0xFF).contains(&b);
         if keep {
             table[b as usize] = char::from_u32(b).unwrap();
         } else {
@@ -263,7 +262,8 @@ fn test_bitmask_matches_bruteforce_and_boundary_tokens() {
             }
             let _ = &mut probe;
             assert_eq!(
-                bit_set, brute_ok,
+                bit_set,
+                brute_ok,
                 "bitmask mismatch for token {tid} ({:?}) at state {}",
                 tok.token_bytes(tid),
                 m.current_state()
@@ -317,7 +317,10 @@ fn test_bitmask_matches_bruteforce_and_boundary_tokens() {
 
     // Eager precompute check.
     grammar.precompute_all();
-    assert_eq!(grammar.cached_states_count(), grammar.dfa().num_states() as usize);
+    assert_eq!(
+        grammar.cached_states_count(),
+        grammar.dfa().num_states() as usize
+    );
 
     // Reset check.
     matcher.reset();
@@ -768,8 +771,9 @@ fn test_serialization_and_jump_forward_decoding() {
     // Grammar-only serialization with external tokenizer + fingerprint check.
     let slim_bytes = grammar.to_bytes(false);
     assert!(slim_bytes.len() < full_bytes.len());
-    let grammar_slim =
-        Arc::new(CompiledGrammar::from_bytes(&slim_bytes, Some(Arc::clone(&tok_reloaded))).unwrap());
+    let grammar_slim = Arc::new(
+        CompiledGrammar::from_bytes(&slim_bytes, Some(Arc::clone(&tok_reloaded))).unwrap(),
+    );
     assert_eq!(grammar_slim.cached_states_count(), expected_cached);
     assert!(CompiledGrammar::from_bytes(&slim_bytes, None).is_err());
 
@@ -783,7 +787,10 @@ fn test_serialization_and_jump_forward_decoding() {
     let mut m_tokens = grammar_full.matcher();
     let jumped_tids = m_tokens.jump_forward_tokens(true, 4096);
     assert!(!jumped_tids.is_empty());
-    assert_eq!(tok_reloaded.decode_bytes(&jumped_tids), b"{\"tool_name\": \"");
+    assert_eq!(
+        tok_reloaded.decode_bytes(&jumped_tids),
+        b"{\"tool_name\": \""
+    );
     assert_eq!(m_tokens.current_state(), m_bytes.current_state());
 
     // Continue decoding from jumped state and validate final JSON.
@@ -828,7 +835,9 @@ fn test_rust_inference_sampler_helpers() {
     let mut logits_f64 = vec![1.0f64; tok.vocab_size()];
     matcher.apply_logits_mask_f64(&mut logits_f64);
     assert_eq!(logits_f64[true_tid as usize], 1.0);
-    assert!(logits_f64[eos_id as usize].is_infinite() && logits_f64[eos_id as usize].is_sign_negative());
+    assert!(
+        logits_f64[eos_id as usize].is_infinite() && logits_f64[eos_id as usize].is_sign_negative()
+    );
 
     let mut sparse_ids = [eos_id, true_tid];
     let mut sparse_logits = [10.0f32, 2.0f32];

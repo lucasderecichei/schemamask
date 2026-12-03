@@ -315,10 +315,7 @@ impl PySchemaMatcher {
             let mask = self.inner.current_bitmask();
             // SAFETY: little-endian byte view of `[u64]` has bit `tid` at `byte[tid >> 3] & (1 << (tid & 7))`.
             let src_bytes = unsafe {
-                std::slice::from_raw_parts(
-                    mask.as_ptr() as *const u8,
-                    std::mem::size_of_val(mask),
-                )
+                std::slice::from_raw_parts(mask.as_ptr() as *const u8, std::mem::size_of_val(mask))
             };
             // SAFETY: verified writable, C-contiguous `u8` buffer of length `len` under GIL.
             let dst = unsafe { std::slice::from_raw_parts_mut(buf8.buf_ptr() as *mut u8, len) };

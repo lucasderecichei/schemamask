@@ -86,9 +86,9 @@ impl StringPattern {
 /// Validates and parses an ECMA-262-compatible regex string into `Hir`.
 pub(crate) fn parse_regex_hir(pattern: &str) -> Result<Hir, SchemaError> {
     let mut ast_parser = ast::parse::ParserBuilder::new().build();
-    let mut parsed_ast = ast_parser
-        .parse(pattern)
-        .map_err(|e| SchemaError::InvalidSchema(format!("invalid regex pattern `{pattern}`: {e}")))?;
+    let mut parsed_ast = ast_parser.parse(pattern).map_err(|e| {
+        SchemaError::InvalidSchema(format!("invalid regex pattern `{pattern}`: {e}"))
+    })?;
 
     // Normalize `\d`/`\w`/`\s` (and negated forms) to ECMA-262 ASCII classes so they
     // don't pull in hundreds of non-ASCII Unicode script ranges and blow up DFAs.
@@ -140,7 +140,11 @@ fn normalize_ecma_perl_classes(node: &mut Ast) {
                 normalize_ecma_perl_classes(item);
             }
         }
-        Ast::Empty(_) | Ast::Flags(_) | Ast::Literal(_) | Ast::Dot(_) | Ast::Assertion(_)
+        Ast::Empty(_)
+        | Ast::Flags(_)
+        | Ast::Literal(_)
+        | Ast::Dot(_)
+        | Ast::Assertion(_)
         | Ast::ClassUnicode(_) => {}
     }
 }
@@ -263,21 +267,21 @@ fn emit_hir_top(
                 return Ok(());
             }
 
-            if middle.len() == 1 {
-                if matches!(
+            if middle.len() == 1
+                && matches!(
                     middle[0].kind(),
                     HirKind::Alternation(_) | HirKind::Capture(_) | HirKind::Concat(_)
-                ) {
-                    return emit_hir_top(
-                        nfa,
-                        &middle[0],
-                        from,
-                        to,
-                        eff_prefix_free,
-                        eff_suffix_free,
-                        options,
-                    );
-                }
+                )
+            {
+                return emit_hir_top(
+                    nfa,
+                    &middle[0],
+                    from,
+                    to,
+                    eff_prefix_free,
+                    eff_suffix_free,
+                    options,
+                );
             }
 
             let mut cur = from;
@@ -287,11 +291,7 @@ fn emit_hir_top(
                 cur = after_prefix;
             }
 
-            let body_end = if eff_suffix_free {
-                nfa.new_state()
-            } else {
-                to
-            };
+            let body_end = if eff_suffix_free { nfa.new_state() } else { to };
 
             for (i, part) in middle.iter().enumerate() {
                 let next = if i + 1 == middle.len() {

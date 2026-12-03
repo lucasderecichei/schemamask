@@ -58,7 +58,10 @@ pub(crate) enum AdditionalPropsIr {
     /// Additional properties are forbidden; `explicit == true` iff `"additionalProperties": false`.
     Forbid { explicit: bool },
     /// Additional properties are allowed if they match `schema`; `explicit == true` iff `"additionalProperties"` was set.
-    Allow { schema: Box<SchemaIr>, explicit: bool },
+    Allow {
+        schema: Box<SchemaIr>,
+        explicit: bool,
+    },
 }
 
 impl AdditionalPropsIr {
@@ -146,7 +149,11 @@ impl SchemaIr {
                 };
                 8 + props_cost + add_cost
             }
-            SchemaIr::AnyOf(items) => items.iter().map(Self::estimated_states).sum::<usize>().max(1),
+            SchemaIr::AnyOf(items) => items
+                .iter()
+                .map(Self::estimated_states)
+                .sum::<usize>()
+                .max(1),
         }
     }
 }
@@ -166,7 +173,10 @@ fn estimate_const_states(v: &Value) -> usize {
 }
 
 /// Parses a JSON Schema value into a depth-bounded, simplified `SchemaIr`.
-pub(crate) fn parse_schema(root: &Value, options: &CompileOptions) -> Result<SchemaIr, SchemaError> {
+pub(crate) fn parse_schema(
+    root: &Value,
+    options: &CompileOptions,
+) -> Result<SchemaIr, SchemaError> {
     let mut active_refs = Vec::new();
     let ir = compile_node(root, root, 0, options, &mut active_refs)?;
     if ir.is_never() {
@@ -573,11 +583,9 @@ fn compile_object_typed(
         Some(Value::Array(arr)) => arr
             .iter()
             .map(|v| {
-                v.as_str()
-                    .map(ToOwned::to_owned)
-                    .ok_or_else(|| {
-                        SchemaError::InvalidSchema("required entries must be strings".into())
-                    })
+                v.as_str().map(ToOwned::to_owned).ok_or_else(|| {
+                    SchemaError::InvalidSchema("required entries must be strings".into())
+                })
             })
             .collect::<Result<Vec<_>, _>>()?,
         Some(_) => {
@@ -904,9 +912,7 @@ fn intersect_ir(
                 max_properties: max2,
                 ..
             },
-        ) => intersect_objects(
-            props1, add1, min1, max1, props2, add2, min2, max2, options,
-        ),
+        ) => intersect_objects(props1, add1, min1, max1, props2, add2, min2, max2, options),
         _ => Ok(SchemaIr::Never),
     }
 }
@@ -1037,17 +1043,35 @@ fn intersect_additional_props(
             Ok(Forbid { explicit: true })
         }
         (Forbid { explicit: false }, Forbid { explicit: false }) => Ok(Forbid { explicit: false }),
-        (Forbid { explicit: false }, Allow { explicit: false, .. })
-        | (Allow { explicit: false, .. }, Forbid { explicit: false }) => {
-            Ok(Forbid { explicit: false })
-        }
-        (Forbid { explicit: false }, Allow { schema, explicit: true })
-        | (Allow { schema, explicit: true }, Forbid { explicit: false }) => {
-            Ok(Allow {
+        (
+            Forbid { explicit: false },
+            Allow {
+                explicit: false, ..
+            },
+        )
+        | (
+            Allow {
+                explicit: false, ..
+            },
+            Forbid { explicit: false },
+        ) => Ok(Forbid { explicit: false }),
+        (
+            Forbid { explicit: false },
+            Allow {
                 schema,
                 explicit: true,
-            })
-        }
+            },
+        )
+        | (
+            Allow {
+                schema,
+                explicit: true,
+            },
+            Forbid { explicit: false },
+        ) => Ok(Allow {
+            schema,
+            explicit: true,
+        }),
         (
             Allow {
                 schema: s1,
